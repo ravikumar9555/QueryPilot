@@ -1,10 +1,10 @@
-QueryPilot
+### QueryPilot
 Compare PostgreSQL indexes and AI-generated SQL rewrites on the same sample data. See which option runs fastest, inspect its execution plan and check whether it returns the same results.
 
 QueryPilot runs locally. You can benchmark indexes without a model or select a local Ollama model for SQL review. No paid API key is required.
 
 Setup · Run the app · First benchmark · Workflow · Troubleshooting
-First benchmark
+## First benchmark
 Once the app is running, select Customer orders, 50,000 rows and Benchmark only. Click Optimize query to run this example.
 SELECT id, total, created_at
 FROM orders
@@ -16,12 +16,12 @@ LIMIT 20;
 2. Compare the index on customer_id with the composite index on (customer_id, status, id). Check the median execution time, index build time and storage.
 3. Select a local model such as qwen3:4b if installed, then run the same query again. Review the explanation and any proposed rewrite.
 4. Repeat with 100,000 rows. History keeps the last 15 runs in your browser.
-Setup on macOS
+## Setup on macOS
 Use Python 3.12, Node.js 22 with npm and PostgreSQL 16. Install missing tools with Homebrew.
 brew install python@3.12 node@22 postgresql@16
 If Homebrew's versioned tools are missing from your PATH, run this in each terminal where you need them.
 export PATH="$(brew --prefix node@22)/bin:$(brew --prefix postgresql@16)/bin:$(brew --prefix python@3.12)/bin:$PATH"
-PostgreSQL
+## PostgreSQL
 If you already have PostgreSQL running on port 5432, use that instance. Otherwise start the Homebrew service.
 brew services start postgresql@16
 pg_isready -h 127.0.0.1 -p 5432
@@ -31,9 +31,9 @@ createdb querypilot
 Verify the same connection that FastAPI uses.
 psql -h 127.0.0.1 -U qp_demo -d querypilot -c "SELECT current_user, current_database();"
 The result should show qp_demo and querypilot. The role needs CONNECT and TEMPORARY privileges. QueryPilot creates a temporary orders table for each request and discards it afterward. No manual table setup or data import is needed.
-Ollama (optional)
+## Ollama (optional)
 Open the Ollama app or run ollama serve in a separate terminal if the service is stopped. Run ollama list to see installed model names. Use the refresh button next to the model selector in QueryPilot. For AI review, choose a local model that supports structured JSON output.
-Run the app
+## Run the app
 Open two terminals in the project root, the folder containing backend and frontend.
 Terminal 1 — FastAPI
 cd backend
@@ -53,7 +53,7 @@ Environment variable	Default
 DATABASE_URL	postgresql://qp_demo@127.0.0.1:5432/querypilot
 OLLAMA_URL	http://127.0.0.1:11434
 To override a default, export the variable in the backend terminal before starting Uvicorn. For password-based PostgreSQL authentication, use a local PostgreSQL password file. Keep credentials out of Git.
-How it works
+## How it works
 ```mermaid
 flowchart TD
     A[Validate SELECT] --> B[Measure original and index options]
@@ -65,7 +65,7 @@ flowchart TD
     E -->|Finished or retry used| F
     F --> G[Show timings and plans]
 ```
-File	Responsibility
+## File	Responsibility
 [main.py](backend/main.py)	FastAPI model discovery and optimization endpoints
 [models.py](backend/models.py)	Pydantic request and response models plus SQLGlot validation
 [workflow.py](backend/workflow.py)	LangChain index tool, ChatOllama review and LangGraph routing with at most one retry
